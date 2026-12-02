@@ -3,11 +3,49 @@ import SwiftData
 import AppKit
 import Combine
 
+enum ClipboardFilter: String, CaseIterable, Identifiable {
+    case all
+    case text
+    case images
+    case files
+
+    var id: String {
+        rawValue
+    }
+
+    var title: String {
+        switch self {
+        case .all:
+            return "All"
+        case .text:
+            return "Text"
+        case .images:
+            return "Images"
+        case .files:
+            return "Files"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .all:
+            return "square.grid.2x2"
+        case .text:
+            return "doc.text"
+        case .images:
+            return "photo"
+        case .files:
+            return "folder"
+        }
+    }
+}
+
 @MainActor
 final class ClipboardViewModel: ObservableObject, ClipboardMonitorDelegate {
     @Published var items: [ClipboardItem] = []
     @Published var searchQuery: String = ""
     @Published var settings: AppSettings
+    @Published var selectedFilter: ClipboardFilter = .all
 
     private let repository: ClipboardRepositoryProtocol
     private let monitor: ClipboardMonitor
@@ -48,14 +86,49 @@ final class ClipboardViewModel: ObservableObject, ClipboardMonitorDelegate {
     var recentItems: [ClipboardItem] { filteredItems.filter { !$0.pinned } }
 
     private var filteredItems: [ClipboardItem] {
-        guard !searchQuery.isEmpty else { return items }
-        let q = searchQuery.lowercased()
-        return items.filter { item in
-            if let text = item.textContent?.lowercased(), text.contains(q) { return true }
-            return item.isImage
+        items.filter { item in
+
+            // Filter by clipboard type
+            let matchesType: Bool
+
+            switch selectedFilter {
+            case .all:
+                matchesType = true
+
+            case .text:
+                matchesType = item.isText
+
+            case .images:
+                matchesType = item.isImage
+
+            case .files:
+                matchesType = item.isFile
+            }
+
+            guard matchesType else {
+                return false
+            }
+
+            // Filter by search query
+            let query = searchQuery
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+                .lowercased()
+
+            guard !query.isEmpty else {
+                return true
+            }
+
+            let text = item.textContent?.lowercased() ?? ""
+            let fileName = item.fileName?.lowercased() ?? ""
+
+            return text.contains(query) || fileName.contains(query)
         }
     }
-
+    
+    var hasVisibleItems: Bool {
+        !filteredItems.isEmpty
+    }
+    
     func togglePin(_ item: ClipboardItem) {
         item.pinned.toggle()
         try? context.save()

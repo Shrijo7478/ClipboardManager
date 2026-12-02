@@ -16,12 +16,17 @@ struct ClipboardMainView: View {
             searchBar
                 .padding(.horizontal, 14)
                 .padding(.bottom, 8)
+            filterBar
+                .padding(.horizontal, 14)
+                .padding(.bottom, 10)
 
             Divider()
                 .opacity(0.12)
 
             if viewModel.items.isEmpty {
                 emptyState
+            } else if !viewModel.hasVisibleItems {
+                noResultsState
             } else {
                 listContent
             }
@@ -32,14 +37,14 @@ struct ClipboardMainView: View {
             settingsSection
                 .padding(14)
         }
-        .frame(width: 420, height: 520)
+        .frame(width: 420, height: 640)
         .glassEffect(.regular, in: .rect(cornerRadius: 18))
         .background(WindowAccessor())
     }
 
     private var header: some View {
         HStack {
-            Text("Clipboard History")
+            Text("📋 Clipboard History")
                 .font(.system(size: 15, weight: .semibold))
             Spacer()
             Button { NSApp.terminate(nil) } label: {
@@ -86,6 +91,52 @@ struct ClipboardMainView: View {
         }
         .animation(.easeInOut(duration: 0.15), value: searchFocused)
     }
+    
+    
+    private var filterBar: some View {
+        HStack(spacing: 3) {
+            ForEach(ClipboardFilter.allCases) { filter in
+                Button {
+                    withAnimation(.easeInOut(duration: 0.18)) {
+                        viewModel.selectedFilter = filter
+                    }
+                } label: {
+                    Text(filter.title)
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(
+                            viewModel.selectedFilter == filter
+                                ? Color.white
+                                : Color.primary.opacity(0.75)
+                        )
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 34)
+                        .background {
+                            if viewModel.selectedFilter == filter {
+                                RoundedRectangle(cornerRadius: 9)
+                                    .fill(Color.accentColor)
+                            }
+                        }
+                        .contentShape(RoundedRectangle(cornerRadius: 9))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(4)
+        .background(
+            Color.primary.opacity(0.055),
+            in: RoundedRectangle(cornerRadius: 12)
+        )
+        .overlay {
+            RoundedRectangle(cornerRadius: 12)
+                .stroke(
+                    Color.primary.opacity(0.05),
+                    lineWidth: 0.5
+                )
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+
 
     private var emptyState: some View {
         VStack(spacing: 8) {
@@ -100,6 +151,22 @@ struct ClipboardMainView: View {
             Text("No clipboard history yet")
                 .font(.system(size: 13, weight: .medium))
             Text("Copy some text, images, or files and they'll appear here.")
+                .font(.system(size: 11))
+                .foregroundColor(.secondary)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+    
+    private var noResultsState: some View {
+        VStack(spacing: 8) {
+            Image(systemName: "line.3.horizontal.decrease.circle")
+                .font(.system(size: 28))
+                .foregroundColor(.secondary)
+
+            Text("No matching items")
+                .font(.system(size: 13, weight: .medium))
+
+            Text("Try another filter or search.")
                 .font(.system(size: 11))
                 .foregroundColor(.secondary)
         }
