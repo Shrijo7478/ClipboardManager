@@ -30,7 +30,7 @@ This project runs quietly in the background and lives in the macOS menu bar, aut
 - 📝 Supports text and images
 - 🔍 Search clipboard history
 - ⚡ Runs in the background
-- 🍎 Native SwiftUI interface
+-  Native SwiftUI interface
 
 ## 🚀 Getting Started
 
