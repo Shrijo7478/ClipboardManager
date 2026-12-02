@@ -16,11 +16,11 @@ This project runs quietly in the background and lives in the macOS menu bar, aut
 
 ### Clipboard History
 
-![Clipboard History](Screenshots/history.png)
+![Clipboard History](Screenshots/all_filter.png)
 
 ### Search
 
-![Search](Screenshots/Search.png)
+![Search](Screenshots/searchbar.png)
 
 ---
 
